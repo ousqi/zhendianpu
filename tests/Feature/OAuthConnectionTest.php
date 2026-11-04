@@ -30,6 +30,15 @@ class OAuthConnectionTest extends TestCase
             ->assertStatus(400)->assertJsonPath('error', 'invalid_redirect_uri');
     }
 
+    public function test_registration_accepts_127_0_0_1_loopback_callback_with_an_ephemeral_port(): void
+    {
+        $callback = 'http://127.0.0.1:43127/callback';
+
+        $this->postJson('/oauth/register', ['redirect_uris' => [$callback]])
+            ->assertCreated()
+            ->assertJsonPath('redirect_uris.0', $callback);
+    }
+
     public function test_authenticated_tools_list_includes_void_transfer_reason_limit(): void
     {
         $user = User::factory()->create();
