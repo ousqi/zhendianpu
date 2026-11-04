@@ -6,7 +6,7 @@
 
 **Human Review**: ⚪ Pending
 **Created**: 2026-11-04
-**Status**: 🟡 In Progress
+**Status**: 🔴 Blocked
 **Priority**: Medium
 
 ---
@@ -24,7 +24,7 @@ Hermes Agent 使用 OAuth 2.1 PKCE，並以 `http://127.0.0.1:<port>/callback` �
 | 1 | 在 MCP 回呼網域設定中允許 HTTP `127.0.0.1` OAuth 本機回呼主機。 | ✅ Complete | general | 保留既有 ChatGPT 網域與公開網域限制。 |
 | 2 | 新增聚焦功能測試：本機回呼註冊成功，既有未核准網域拒絕行為仍受保護。 | ✅ Complete | general | 遵循既有 `OAuthConnectionTest` 慣例。 |
 | 3 | 在 `app` 容器內執行 Pint 與聚焦 OAuth 功能測試。 | 🔴 Blocked | general | Pint 與語法檢查通過；Compose 環境缺少可解析的 `mysql` 服務，功能測試無法建立測試資料庫連線。 |
-| 4 | 審查實作，只提交已核准的檔案，並將 `main` 推送至 `origin`。 | 🔄 In Progress | code-reviewer | 不納入既有退款服務的未提交修改。 |
+| 4 | 審查實作，只提交已核准的檔案，並將 `main` 推送至 `origin`。 | ✅ Complete | code-reviewer | 已推送提交 `ceb4021`，未納入既有退款服務修改。 |
 
 ### 狀態說明
 
@@ -44,3 +44,4 @@ Hermes Agent 使用 OAuth 2.1 PKCE，並以 `http://127.0.0.1:<port>/callback` �
 
 - 工作區已有無關修改：`app/Services/Bookkeeping/BookkeepingRefundService.php`。本次不會編輯、暫存、提交或推送該檔案。
 - 依 `docker compose ps` 的結果，應用服務目前未運行；驗證前可能需要先啟動它。
+- 尚未完成功能測試：目前 Compose 環境缺少可解析的 `mysql` 服務，需補齊測試資料庫服務後重跑 `OAuthConnectionTest`。
