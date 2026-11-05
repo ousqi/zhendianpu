@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Bookkeeping\Ledger;
 use App\Models\User;
+use App\Services\PlatformAccessService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,6 +53,36 @@ class OAuthConnectionTest extends TestCase
 
         $this->assertIsArray($voidTransfer);
         $this->assertSame(1000, data_get($voidTransfer, 'inputSchema.properties.void_reason.maxLength'));
+    }
+
+    public function test_authenticated_tools_list_advertises_case_insensitive_ulid_patterns_and_accepts_a_lowercase_ledger_id(): void
+    {
+        $user = User::factory()->create();
+        $ledger = Ledger::factory()->create(['public_id' => '01j0abcdefghjkmnpqrstvwxyz']);
+        app(PlatformAccessService::class)->provision($user);
+        Passport::actingAs($user, ['mcp:use']);
+
+        $response = $this->postJson('/mcp/zhendianpu', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
+            ->assertOk();
+        $ulidPattern = '^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$';
+        $ulidProperties = ['ledger_id' => true, 'event_id' => true, 'entry_id' => true, 'transfer_id' => true, 'refund_id' => true];
+        $patternCount = 0;
+
+        foreach ($response->json('result.tools') as $tool) {
+            foreach (data_get($tool, 'inputSchema.properties', []) as $name => $property) {
+                if (isset($ulidProperties[$name])) {
+                    $this->assertSame($ulidPattern, $property['pattern'] ?? null, $tool['name'].'.'.$name.' must allow lowercase ULIDs.');
+                    $patternCount++;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(0, $patternCount);
+        $this->assertSame($ledger->public_id, strtolower($ledger->public_id));
+
+        $this->postJson('/mcp/zhendianpu', ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/call', 'params' => ['name' => 'get_ledger', 'arguments' => ['ledger_id' => $ledger->public_id]]])
+            ->assertOk()
+            ->assertJsonPath('result.structuredContent.ledger.id', $ledger->public_id);
     }
 
     public function test_real_pkce_authorization_tokens_refresh_and_revocation(): void

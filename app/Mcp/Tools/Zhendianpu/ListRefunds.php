@@ -26,6 +26,6 @@ class ListRefunds extends BookkeepingTool
     /** @return array<string, Type> */
     public function schema(JsonSchema $schema): array
     {
-        return ['ledger_id' => $schema->string()->pattern('^[0-7][0-9A-HJKMNP-TV-Z]{25}$')->required(), 'entry_id' => $schema->string()->pattern('^[0-7][0-9A-HJKMNP-TV-Z]{25}$')->nullable(), 'include_voided' => $schema->boolean()->nullable()];
+        return ['ledger_id' => $schema->string()->pattern(self::ULID_PATTERN)->required(), 'entry_id' => $schema->string()->pattern(self::ULID_PATTERN)->nullable(), 'include_voided' => $schema->boolean()->nullable()];
     }
 }

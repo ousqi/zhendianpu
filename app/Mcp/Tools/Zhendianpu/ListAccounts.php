@@ -42,6 +42,6 @@ class ListAccounts extends BookkeepingTool
     /** @return array<string, Type> */
     public function schema(JsonSchema $schema): array
     {
-        return ['ledger_id' => $schema->string()->pattern('^[0-7][0-9A-HJKMNP-TV-Z]{25}$')->required()];
+        return ['ledger_id' => $schema->string()->pattern(self::ULID_PATTERN)->required()];
     }
 }

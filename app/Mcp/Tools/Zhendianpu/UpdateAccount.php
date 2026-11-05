@@ -33,6 +33,6 @@ class UpdateAccount extends BookkeepingTool
     /** @return array<string, Type> */
     public function schema(JsonSchema $schema): array
     {
-        return ['ledger_id' => $schema->string()->pattern('^[0-7][0-9A-HJKMNP-TV-Z]{25}$')->required(), 'account_id' => $schema->integer()->min(1)->required(), 'name' => $schema->string()->max(255)->nullable(), 'type' => $schema->string()->enum(Account::TYPES)->nullable(), 'opening_balance' => $schema->string()->pattern('^-?\\d{1,12}(?:\\.\\d{1,2})?$')->nullable(), 'sort_order' => $schema->integer()->min(0)->nullable(), 'is_active' => $schema->boolean()->nullable()];
+        return ['ledger_id' => $schema->string()->pattern(self::ULID_PATTERN)->required(), 'account_id' => $schema->integer()->min(1)->required(), 'name' => $schema->string()->max(255)->nullable(), 'type' => $schema->string()->enum(Account::TYPES)->nullable(), 'opening_balance' => $schema->string()->pattern('^-?\\d{1,12}(?:\\.\\d{1,2})?$')->nullable(), 'sort_order' => $schema->integer()->min(0)->nullable(), 'is_active' => $schema->boolean()->nullable()];
     }
 }

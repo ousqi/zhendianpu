@@ -18,6 +18,8 @@ use Throwable;
 
 abstract class BookkeepingTool extends Tool
 {
+    protected const string ULID_PATTERN = '^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$';
+
     public function handle(Request $request): Response|ResponseFactory
     {
         $context = request()->attributes->get('mcp.context');
