@@ -14,6 +14,7 @@ use App\Models\Workspace;
 use App\Services\Bookkeeping\LedgerService;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -62,26 +63,61 @@ class BookkeepingEntriesTest extends TestCase
             ->assertCanNotSeeTableRecords([$topLevelEntry, $otherLedgerEntry]);
     }
 
-    public function test_summary_includes_an_older_visible_category_matched_entry_without_a_date_filter(): void
+    public function test_default_date_range_excludes_older_entries_until_dates_are_cleared_or_changed(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-02 12:00:00', 'Asia/Shanghai'));
         [$user, $ledger] = $this->authorizedUserAndCurrentLedger();
         $category = Category::factory()->create(['ledger_id' => $ledger->id]);
         $entry = Entry::factory()->create([
             'ledger_id' => $ledger->id,
             'category_id' => $category->id,
             'amount' => '45.00',
-            'occurred_on' => now($ledger->timezone)->subDays(31)->toDateString(),
+            'occurred_on' => '2026-11-01',
         ]);
 
         $component = Livewire::actingAs($user)
             ->test(BookkeepingEntries::class)
-            ->assertCanSeeTableRecords([$entry])
-            ->filterTable('category_id', $category->id);
+            ->assertSet('tableFilters.occurred_on.start', '2026-11-03')
+            ->assertSet('tableFilters.occurred_on.end', '2026-12-02')
+            ->filterTable('category_id', $category->id)
+            ->assertCanNotSeeTableRecords([$entry]);
+
+        $this->assertSame([
+            'income' => '0.00',
+            'expense' => '0.00',
+            'balance' => '0.00',
+        ], $component->instance()->summary());
+
+        $component
+            ->filterTable('occurred_on', ['start' => null, 'end' => null])
+            ->assertCanSeeTableRecords([$entry]);
 
         $this->assertSame([
             'income' => '0.00',
             'expense' => '45.00',
             'balance' => '-45.00',
+        ], $component->instance()->summary());
+
+        $component
+            ->filterTable('occurred_on', ['start' => '2026-11-01', 'end' => '2026-11-01'])
+            ->assertCanSeeTableRecords([$entry]);
+
+        $this->assertSame([
+            'income' => '0.00',
+            'expense' => '45.00',
+            'balance' => '-45.00',
+        ], $component->instance()->summary());
+
+        $component
+            ->resetTableFilters()
+            ->assertSet('tableFilters.occurred_on.start', '2026-11-03')
+            ->assertSet('tableFilters.occurred_on.end', '2026-12-02')
+            ->assertCanNotSeeTableRecords([$entry]);
+
+        $this->assertSame([
+            'income' => '0.00',
+            'expense' => '0.00',
+            'balance' => '0.00',
         ], $component->instance()->summary());
     }
 

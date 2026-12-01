@@ -89,8 +89,8 @@ class BookkeepingEntries extends Page implements HasTable
             TextColumn::make('account.name')->label('账户')->visibleFrom('md'), TextColumn::make('amount')->label('金额')->money($this->ledger()->currency)->prefix(fn (Entry $entry): string => $entry->direction === 'income' ? '+' : '-'),
         ])->filters([
             Filter::make('occurred_on')->label('日期范围')->schema([
-                DatePicker::make('start')->label('开始日期')->native(false)->displayFormat('Y-m-d')->format('Y-m-d'),
-                DatePicker::make('end')->label('结束日期')->native(false)->displayFormat('Y-m-d')->format('Y-m-d'),
+                DatePicker::make('start')->label('开始日期')->native(false)->displayFormat('Y-m-d')->format('Y-m-d')->default(fn (): string => now($this->ledger()->timezone)->subDays(29)->toDateString()),
+                DatePicker::make('end')->label('结束日期')->native(false)->displayFormat('Y-m-d')->format('Y-m-d')->default(fn (): string => now($this->ledger()->timezone)->toDateString()),
             ])->query(function (Builder $query, array $data): Builder {
                 return $query
                     ->when($data['start'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('occurred_on', '>=', $date))
