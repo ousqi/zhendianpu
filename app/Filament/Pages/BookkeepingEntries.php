@@ -173,14 +173,7 @@ class BookkeepingEntries extends Page implements HasTable
     /** @return array{income: string, expense: string, balance: string} */
     public function summary(): array
     {
-        return app(BookkeepingQueryService::class)->summaryFor($this->ledger(), [
-            'start_date' => $this->getTableFilterState('occurred_on')['start'] ?? null,
-            'end_date' => $this->getTableFilterState('occurred_on')['end'] ?? null,
-            'direction' => $this->getTableFilterState('direction')['value'] ?? null,
-            'category_id' => $this->getTableFilterState('category_id')['value'] ?? null,
-            'account_id' => $this->getTableFilterState('account_id')['value'] ?? null,
-            'keyword' => $this->getTableFilterState('keyword')['value'] ?? null,
-        ]);
+        return app(BookkeepingQueryService::class)->totalsFor($this->getFilteredTableQuery());
     }
 
     private function canWrite(): bool

@@ -62,6 +62,29 @@ class BookkeepingEntriesTest extends TestCase
             ->assertCanNotSeeTableRecords([$topLevelEntry, $otherLedgerEntry]);
     }
 
+    public function test_summary_includes_an_older_visible_category_matched_entry_without_a_date_filter(): void
+    {
+        [$user, $ledger] = $this->authorizedUserAndCurrentLedger();
+        $category = Category::factory()->create(['ledger_id' => $ledger->id]);
+        $entry = Entry::factory()->create([
+            'ledger_id' => $ledger->id,
+            'category_id' => $category->id,
+            'amount' => '45.00',
+            'occurred_on' => now($ledger->timezone)->subDays(31)->toDateString(),
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test(BookkeepingEntries::class)
+            ->assertCanSeeTableRecords([$entry])
+            ->filterTable('category_id', $category->id);
+
+        $this->assertSame([
+            'income' => '0.00',
+            'expense' => '45.00',
+            'balance' => '-45.00',
+        ], $component->instance()->summary());
+    }
+
     public function test_active_refunds_have_edit_and_void_actions_in_the_current_ledger(): void
     {
         [$user, $ledger] = $this->authorizedUserAndCurrentLedger();
